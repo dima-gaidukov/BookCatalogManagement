@@ -2,58 +2,42 @@ package com.example;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
-
 public class Library {
 
     private List<Book> catalog = new ArrayList<>();
 
-
-
     public void addBook(Book book) {
         catalog.add(book);
-
     }
-
     public void takeBook(String title){
+        boolean found = false;
         for(Book book:catalog){
-            if(!title.equals(book.getTitle())) {
-                throw new ItemNotFoundException("Такой книги нет " + title);
-
-            }
-            while(book.getAvailableCopies() > 0){
-                if(book.getTitle().equals(title)) {
+            if(book.getTitle().equals(title)) {
+                while (book.getAvailableCopies() > 0) {
                     book.setAvailableCopies(book.getAvailableCopies() - 1);
-                    System.out.println("Книга забрана");
-                    break;
                 }
+                if (book.getAvailableCopies() == 0) {
+                    throw new NoAvailableCopiesException("Копий больше нет " + book.getAvailableCopies());
+                }
+                System.out.println("Книга забрана");
+                found = true;
             }
-            if (book.getAvailableCopies() <= 0) {
-                throw new NoAvailableCopiesException("Копий больше нет " + book.getAvailableCopies());
-
-            }
-
+        }if(!found) {
+            throw new ItemNotFoundException("Такой книги нет " + title);
         }
-
-
     }
-
     public void returnBook(String title){
-
+        boolean found = false;
         for(Book book:catalog){
-            if(!title.equals(book.getTitle())) {
-                throw new ItemNotFoundException("Такой книги нет " + title);
-            }
-            while(book.getAvailableCopies() >= 0){
-                if(book.getTitle().equals(title)) {
-                    book.setAvailableCopies(book.getAvailableCopies() + 1);
-                    System.out.println("Книга забрана");
-                    break;
-                }
-
+            if(book.getTitle().equals(title)) {
+                book.setAvailableCopies(book.getAvailableCopies() + 1);
+                System.out.println("Книга забрана");
+                found = true;
             }
         }
-
+        if(!found) {
+            throw new ItemNotFoundException("Такой книги нет " + title);
+        }
     }
 
     public void listBooks(){
@@ -62,19 +46,8 @@ public class Library {
             System.out.println("Список пуст");
             return;
         }
-
         for(Book book:catalog){
             System.out.println(book);
         }
-
     }
-
-    public void setPublicationCount(List<Book> catalog) {
-        this.catalog = catalog;
-    }
-
-    public void setCatalog(List<Book> catalog) {
-        this.catalog = catalog;
-    }
-
 }

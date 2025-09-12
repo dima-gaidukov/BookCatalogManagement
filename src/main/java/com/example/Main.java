@@ -1,8 +1,4 @@
 package com.example;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 public class Main {
@@ -27,21 +23,24 @@ public class Main {
             switch (choice) {
                 case 1 -> library.listBooks();
                 case 2 -> {
-                    scanner.nextLine();
                     System.out.println("Введите название книги");
+                    String title = getStringUnput();
 
-                    String author = scanner.nextLine();
                     System.out.println("Введите имя автора");
-                    String title = scanner.nextLine();
+                    String author = getStringUnput();
+
                     System.out.println("Кол-во копий");
+
                     int availableCopies = scanner.nextInt();
-                    catalog =  new Book(title, author, availableCopies);
-
-                    if(catalog != null){
-                        library.addBook(catalog);
-                        System.out.println("Книга добавлена");
+                    if(availableCopies <= 0) {
+                        System.out.println("Число не может быть отрицательным лии равно 0!!");
+                        continue;
                     }
+                    scanner.nextLine();
 
+                    catalog =  new Book(title, author, availableCopies);
+                    library.addBook(catalog);
+                    System.out.println("Книга добавлена");
                 }
                 case 3 -> {
 
@@ -50,14 +49,9 @@ public class Main {
                         System.out.println("Введите имя книги");
                         String title = scanner.nextLine();
                         library.takeBook(title);
-
-
-                    }catch(NoAvailableCopiesException e){
-                        System.out.println(e.getMessage());
-                    }catch(ItemNotFoundException e){
+                    }catch(NoAvailableCopiesException | ItemNotFoundException e){
                         System.out.println(e.getMessage());
                     }
-
                 }
                 case 4 -> {
                     try {
@@ -69,30 +63,18 @@ public class Main {
                     }catch(ItemNotFoundException e){
                         System.out.println(e.getMessage());
                     }
-
                 }
                 case 5 -> {
                     exit = true;
                     System.out.println("Всего доброго!!!");
-                    break;
                 }
-
                 default -> System.out.println("Неверный выбор! Попробуйте снова. ");
-
             }
-
         }
         scanner.close();
-
     }
-
-
-
-
-
-
     private static int getIntUnput(){
-        int  input = 0;
+        int input;
         do{
             System.out.println("Введите цифру от 1 - 5 ");
             while(!scanner.hasNextInt()){
@@ -105,7 +87,28 @@ public class Main {
             }
         }while(input < 1 || input > 5);
         return input;
+    }
 
+    private static String getStringUnput(){
+        String input;
 
+        do{
+            input = scanner.nextLine().trim();
+            if(input.isEmpty()){
+                System.out.println("Поле должно содержать,только буквы");
+                continue;
+            }
+            if(input.matches(".*\\d.*")){
+                System.out.println("Поле не должно содержать цифры.Попробуйте снова");
+                continue;
+            }
+            if(!input.matches("[a-zA-Zа-яА-ЯёЁ\\s]+")){
+                System.out.println("Поле должно содержать,только буквы и пробелы");
+                continue;
+            }
+            break;
+        }
+        while (true);
+        return input;
     }
 }
